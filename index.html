@@ -156,6 +156,7 @@ input::placeholder,textarea::placeholder{color:var(--muted);opacity:.75}
 .fb{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--sunk);border-radius:10px;padding:12px 14px}
 .pc-painel{border-color:var(--accent)}
 .pc-painel .chat{max-height:420px;overflow:auto}
+.troca{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
 .chat{display:flex;flex-direction:column;gap:8px}
 .msg{padding:9px 12px;border-radius:10px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:92%}
 .msg.u{align-self:flex-end;background:var(--accent);color:var(--accent-ink)}
@@ -464,7 +465,7 @@ function ensure(date){if(!sessoes[date])sessoes[date]=daPlano(date);return sesso
 function save(date){touch("s:"+date)}
 function esfSessao(s){if(s.esforco)return s.esforco;var v=s.ex.map(function(e){return e.status==="nao"?null:e.esforco}).filter(Boolean);return v.length?v.reduce(function(a,b){return a+b},0)/v.length:null}
 function tocado(s){return s.concluido||s.ex.some(function(e){return e.status||e.sets.some(function(t){return t.ok})})}
-function difereDoPlano(s){var p=daPlano(s.data);var a=function(x){return x.ex.filter(function(e){return!e.extra}).map(function(e){return[e.id,e.nome,e.nota||"",e.sets.map(function(t){return[t.reps,t.carga]})]})};
+function difereDoPlano(s){if(s.trocado)return false;var p=daPlano(s.data);var a=function(x){return x.ex.filter(function(e){return!e.extra}).map(function(e){return[e.id,e.nome,e.nota||"",e.sets.map(function(t){return[t.reps,t.carga]})]})};
   return JSON.stringify([s.nome,s.obs||"",a(s)])!==JSON.stringify([p.nome,p.obs||"",a(p)])}
 function sincronizar(date){var s=ensure(date),p=daPlano(date),old={};s.ex.forEach(function(e){old[e.id]=e});
   var novo=p.ex.map(function(e){var o=old[e.id];if(!o)return e;
@@ -472,6 +473,68 @@ function sincronizar(date){var s=ensure(date),p=daPlano(date),old={};s.ex.forEac
   s.ex.forEach(function(e){if(e.extra||(e.status&&!novo.some(function(n){return n.id===e.id})))novo.push(e)});
   s.ex=novo;s.nome=p.nome;s.obs=p.obs;save(date)}
 function marcaSet(t){t.ok=true;if(t.cargaReal==null&&t.carga!=null)t.cargaReal=t.carga;if(!t.repsReal&&/^\d+$/.test(t.reps||""))t.repsReal=t.reps}
+
+/* ---------- treinos alternativos: trocar só o treino de um dia ---------- */
+/* Hyrox de iniciante adaptado à academia do usuário: sem esteira, SkiErg, remo ou trenó; halteres até 15 kg.
+   Cada exercício: [nome, como fazer, repetições por série, carga]. */
+var HX_CORRIDA="Sem esteira: suba e desça a escada do mezanino em ritmo de conversa. Outras opções: corda ou trote no lugar com joelho alto.";
+var HX_WALL="Agache segurando a bola no peito e, ao subir, arremesse num alvo alto na parede. A bola da academia tem 9 kg, mais que a da prova de iniciante, por isso são poucas repetições; pode quebrar em blocos de 5. Sem a bola: agachamento com desenvolvimento usando 1 kettlebell de 8 ou 12 kg.";
+var HX_BURPEE="Peito no chão, levante e salte curto para a frente com os dois pés. Sem espaço, salte no lugar. Mantenha um ritmo que dê para repetir sem parar.";
+var TREINOS_ALT=[
+  {id:"hyrox-curto",nome:"Hyrox iniciante (curto)",tempo:"cerca de 35 min",resumo:"3 voltas com corrida e 5 estações. Bom para o primeiro contato ou para dia de jiu-jítsu à noite.",
+   obs:"Faça em circuito: a série 1 de todos os exercícios, na ordem, é a volta 1; depois a volta 2 e a volta 3. Descanse 2 min entre as voltas.\nAntes: 5 min de escada leve, agachamento sem peso e mobilidade de quadril e ombro.\nEsforço 6 a 7 de 10. Se tiver jiu-jítsu hoje, fique no 6 ou faça só 2 voltas.",
+   ex:[["Corrida (escada, corda ou trote)",HX_CORRIDA,["2 min","2 min","2 min"],null],
+    ["Kettlebell swing","No lugar do remo. A força vem do quadril, com a coluna reta e o braço solto.",["15","15","15"],16],
+    ["Burpee com salto à frente",HX_BURPEE,["6","6","6"],null],
+    ["Farmer carry com halteres","15 kg em cada mão, passos curtos, ombros para trás e abdômen firme.",["40 m","40 m","40 m"],15],
+    ["Afundo andando com kettlebell","No lugar do saco de areia. Kettlebell junto ao peito; conte os passos no total. O joelho de trás quase toca o chão.",["12","12","12"],12],
+    ["Wall ball",HX_WALL,["10","10","10"],9]]},
+  {id:"hyrox-completo",nome:"Hyrox iniciante (completo)",tempo:"cerca de 50 min",resumo:"As 8 estações na ordem da prova, com 2 min de corrida antes de cada uma.",
+   obs:"Ordem da prova: 2 min de corrida, estação 1; 2 min de corrida, estação 2; e assim até a 8. As 8 séries de corrida ficam no primeiro card: marque uma antes de cada estação.\nAntes: 6 min de escada leve, agachamento sem peso e mobilidade de quadril e ombro.\nEsforço 6 a 7 de 10, descansando até 1 min quando precisar. Se tiver jiu-jítsu hoje, prefira a versão curta.",
+   ex:[["Corrida (escada, corda ou trote)",HX_CORRIDA,["2 min","2 min","2 min","2 min","2 min","2 min","2 min","2 min"],null],
+    ["Estação 1: ski na polia alta","No lugar do SkiErg. Com a corda na polia alta, puxe até a coxa dobrando um pouco o quadril, com o abdômen firme. Pode dividir em 2 blocos.",["30"],15],
+    ["Estação 2: empurrar anilha no chão","No lugar do trenó. Anilha sobre uma toalha, mãos na anilha, quadril baixo e passos curtos. Se o piso não deixar deslizar: 20 subidas no caixote, alternando as pernas.",["20 m"],20],
+    ["Estação 3: puxada em pé na polia baixa","No lugar do trenó puxado. Com a corda na polia baixa, puxe até a barriga usando costas e quadril, joelhos levemente dobrados.",["20"],25],
+    ["Estação 4: burpee com salto à frente",HX_BURPEE,["10"],null],
+    ["Estação 5: kettlebell swing","No lugar do remo. A força vem do quadril, com a coluna reta e o braço solto. Pode dividir em 2 blocos.",["25"],16],
+    ["Estação 6: farmer carry com halteres","15 kg em cada mão, passos curtos, ombros para trás e abdômen firme.",["80 m"],15],
+    ["Estação 7: afundo andando com kettlebell","No lugar do saco de areia. Kettlebell junto ao peito; conte os passos no total. O joelho de trás quase toca o chão.",["20"],12],
+    ["Estação 8: wall ball",HX_WALL,["15"],9]]}
+];
+var trocaAberta=false,confirmVolta=false;
+/* Guarda o treino original dentro da sessão, com o que já estava marcado, para poder voltar. */
+function trocarTreino(date,id){
+  var t=TREINOS_ALT.filter(function(x){return x.id===id})[0];if(!t)return;
+  var s=ensure(date);if(s.concluido)return;
+  if(!s.trocado)s.original={nome:s.nome||"",obs:s.obs||"",ex:s.ex,feedback:s.feedback||""};
+  s.trocado=t.id;s.nome=t.nome;s.obs=t.obs;s.feedback="";
+  s.ex=t.ex.map(function(e){return{id:uid(),nome:e[0],nota:e[1],status:"",obs:"",sets:e[2].map(function(r){return setDoPlano({reps:r,carga:e[3]})})}});
+  save(date);
+}
+function voltarTreino(date){
+  var s=sessoes[date];if(!s||!s.trocado)return;
+  var o=s.original||daPlano(date);
+  s.nome=o.nome||"";s.obs=o.obs||"";s.ex=o.ex||[];s.feedback=o.feedback||"";delete s.trocado;delete s.original;
+  if(!tocado(s)&&!s.ex.some(function(e){return e.extra||e.obs})&&s.min==null&&!s.inicio&&!s.esforco&&!s.notas&&!(s.chat&&s.chat.length))delete sessoes[date];
+  save(date);
+}
+function trocaTxt(s){return s.trocado?" [treino alternativo escolhido só para esse dia, no lugar de "+((s.original&&s.original.nome)||"descanso")+"]":""}
+function renderTroca(s){
+  if(s.concluido)return"";
+  var h="";
+  if(s.trocado){
+    var tem=tocado(s);
+    h+='<div class="acts"><span class="chip warn">No lugar de: '+esc((s.original&&s.original.nome)||"descanso")+'</span>';
+    if(confirmVolta)h+='<span class="hint">O que você marcou neste treino alternativo será apagado.</span><button class="btn danger" data-act="tr-volta2">Voltar mesmo assim</button><button class="btn ghost" data-act="tr-nao">Cancelar</button>';
+    else h+='<button class="btn sm" data-act="'+(tem?"tr-volta1":"tr-volta2")+'">Voltar ao treino planejado</button>';
+    if(tem)return h+'</div>';
+    h+='</div>';
+  }
+  if(!trocaAberta)return h+'<div class="acts"><button class="btn sm" data-act="tr-abrir">Trocar o treino deste dia</button></div>';
+  h+='<div class="panel"><div class="blk"><p class="eyebrow">Trocar o treino deste dia</p><p class="hint">Muda só este dia. O planejamento da semana continua igual, e o que você já marcou fica guardado se quiser voltar.</p></div>';
+  TREINOS_ALT.forEach(function(t){h+='<div class="troca"><div class="blk"><b>'+esc(t.nome)+'</b><p class="hint">'+esc(t.tempo)+". "+esc(t.resumo)+'</p><p class="det2">'+esc(t.ex.map(function(e){return e[0].replace(/^Estação \d: /,"")}).join(" · "))+'</p></div><div class="acts">'+(s.trocado===t.id?'<span class="chip good">Em uso</span>':'<button class="btn pri" data-act="tr-usar" data-v="'+t.id+'">Usar este treino</button>')+'</div></div>'});
+  return h+'<div class="acts"><button class="btn ghost" data-act="tr-fechar">Fechar</button></div></div>';
+}
 
 /* ---------- render: treino ---------- */
 function chip(x){
@@ -545,9 +608,10 @@ function renderHoje(){
     h+='<h2>'+(temSem?"Descanso":"Semana sem planejamento")+'</h2></div>';
     h+='<div class="empty"><p>'+(temSem?"Nenhum treino planejado para este dia. Se for treinar mesmo assim, adicione os exercícios aqui.":"Ainda não há planejamento salvo para esta semana. Monte o plano na aba Plano e toque em “Salvar planejamento da semana”; os treinos aparecem aqui em cada dia.")+'</p><div class="acts">'+
       (temSem?"":'<button class="btn pri" data-act="goplan">Planejar esta semana</button>')+'<button class="btn" data-act="addx">+ Exercício avulso</button></div></div>';
-    return h;
+    return h+renderTroca(s);
   }
   h+='<h2>'+esc(s.nome||"Treino")+'</h2><div class="sub"><span id="prog">'+pr.f+" de "+pr.t+' exercícios registrados</span>'+(s.concluido?'<span class="chip good">Treino concluído</span>':"")+'</div></div>';
+  h+=renderTroca(s);
   if(s.obs)h+='<p class="nota"><b>Observações do treino</b>'+esc(s.obs)+'</p>';
   h+='<div class="bar"><b id="barb" style="width:'+(pr.t?Math.round(pr.f/pr.t*100):0)+'%"></b></div>';
   if(real&&!s.concluido&&difereDoPlano(s))h+='<div class="acts"><p class="hint">O plano deste dia mudou depois que você começou a registrar.</p><button class="btn" data-act="sync">Atualizar com o plano</button></div>';
@@ -631,14 +695,14 @@ function coachContexto(date){
   L.push("HOJE: "+longDate(hoje)+". TREINO ABERTO NA TELA: "+longDate(date)+".");
   var pt=perfil.texto.trim().slice(0,20000);
   L.push("\nPERFIL DO USUÁRIO (escrito por ele em Configurações → Sobre você):\n"+(pt||"(nada preenchido; não há dados de dieta, objetivo, saúde ou rotina)"));
-  L.push("\nTREINO DO DIA: "+(s.nome||"Treino")+(s.obs?"\nObservações do treino: "+s.obs:"")+"\n"+s.ex.map(exLinha).join("\n")+"\nTempo: "+(s.inicio?"cronômetro rodando":s.min!=null?s.min+" min":"não registrado")+" | Esforço geral: "+(s.esforco?s.esforco+"/10":"não marcado")+(s.notas?" | Anotações: "+s.notas:""));
+  L.push("\nTREINO DO DIA: "+(s.nome||"Treino")+trocaTxt(s)+(s.obs?"\nObservações do treino: "+s.obs:"")+"\n"+s.ex.map(exLinha).join("\n")+"\nTempo: "+(s.inicio?"cronômetro rodando":s.min!=null?s.min+" min":"não registrado")+" | Esforço geral: "+(s.esforco?s.esforco+"/10":"não marcado")+(s.notas?" | Anotações: "+s.notas:""));
   var sk=Object.keys(sono).filter(function(k){return sonoMin(sono[k])!=null||sono[k].nota}).sort().slice(-14);
   if(sk.length)L.push("\nSONO (data em que acordou: dormiu–acordou, horas, nota de 1 a 5):\n"+sk.map(function(k){var x=sono[k];return k+": "+(x.dormiu||"?")+"–"+(x.acordou||"?")+", "+hTxt(sonoMin(x))+(x.nota?", nota "+x.nota:"")}).join("\n"));
   var w=semanas[monday(date)];
   if(w)L.push("\nPLANEJAMENTO DA SEMANA:\n"+DIAS.map(function(d){var p=w.dias[d.k];return d.n+": "+(p.ex.length?(p.nome||"Treino")+" ("+p.ex.map(function(e){return e.nome+" "+planTxt(e)}).join("; ")+")":"descanso")}).join("\n"));
   var ant=Object.keys(sessoes).sort().filter(function(k){return k!==date&&tocado(sessoes[k])}).slice(-12);
   if(ant.length)L.push("\nTREINOS ANTERIORES (mais antigos primeiro):\n"+ant.map(function(k){var x=sessoes[k],es=esfSessao(x);
-    return x.data+" "+(x.nome||"Treino")+(x.min!=null?" | "+x.min+" min":"")+(es?" | esforço "+fmt(Math.round(es*10)/10):"")+(x.notas?" | anotações: "+x.notas.slice(0,200):"")+"\n"+x.ex.filter(function(e){return e.status||e.sets.some(setFeito)}).map(exLinha).join("\n")}).join("\n"));
+    return x.data+" "+(x.nome||"Treino")+trocaTxt(x)+(x.min!=null?" | "+x.min+" min":"")+(es?" | esforço "+fmt(Math.round(es*10)/10):"")+(x.notas?" | anotações: "+x.notas.slice(0,200):"")+"\n"+x.ex.filter(function(e){return e.status||e.sets.some(setFeito)}).map(exLinha).join("\n")}).join("\n"));
   else L.push("\nTREINOS ANTERIORES: nenhum registrado ainda.");
   return L.join("\n").slice(0,60000);
 }
@@ -1706,7 +1770,7 @@ function pcContexto(k){
     if(antigas.length>2)L.push("\nHISTÓRICO DE PROGRAMAS (exercícios de cada dia nas semanas salvas, da mais antiga para a mais recente):\n"+antigas.slice(-10,-2).map(function(x){return"Semana de "+dm(x)+": "+DIAS.map(function(d){var p=semanas[x].dias[d.k];return p.ex.length?d.c+" "+(p.nome||"")+" ["+p.ex.map(function(e){return e.nome}).join(", ")+"]":null}).filter(Boolean).join(" | ")}).join("\n"));
     antigas.slice(-2).forEach(function(x){L.push("\nPLANO DE TREINO SALVO DA SEMANA DE "+dm(x)+":\n"+JSON.stringify(pcTreinoJson(semanas[x].dias)))});
     var ss=Object.keys(sessoes).filter(function(x){return x>=ini&&x<ws&&tocado(sessoes[x])}).sort();
-    L.push("\nTREINOS DE MUSCULAÇÃO REGISTRADOS NAS ÚLTIMAS 3 SEMANAS (o que foi feito de fato):\n"+(ss.length?ss.map(function(x){var s=sessoes[x],es=esfSessao(s);return x+" "+(s.nome||"Treino")+(s.min!=null?" | "+s.min+" min":"")+(es?" | esforço "+fmt(Math.round(es*10)/10):"")+(s.notas?" | anotações: "+s.notas:"")+"\n"+s.ex.map(exLinha).join("\n")+(s.feedback?"\nFeedback do coach nesse dia: "+s.feedback.replace(/\n/g," "):"")}).join("\n\n"):"(nenhum)"));
+    L.push("\nTREINOS DE MUSCULAÇÃO REGISTRADOS NAS ÚLTIMAS 3 SEMANAS (o que foi feito de fato):\n"+(ss.length?ss.map(function(x){var s=sessoes[x],es=esfSessao(s);return x+" "+(s.nome||"Treino")+trocaTxt(s)+(s.min!=null?" | "+s.min+" min":"")+(es?" | esforço "+fmt(Math.round(es*10)/10):"")+(s.notas?" | anotações: "+s.notas:"")+"\n"+s.ex.map(exLinha).join("\n")+(s.feedback?"\nFeedback do coach nesse dia: "+s.feedback.replace(/\n/g," "):"")}).join("\n\n"):"(nenhum)"));
     var jt=jLista().filter(function(t){return t.data>=addDays(ws,-14)&&t.data<ws});
     if(jt.length)L.push("\nJIUJITSU NAS ÚLTIMAS 2 SEMANAS: "+jt.length+" treinos ("+jt.map(function(t){return t.data+" "+jTipoTxt(t)+(t.rolas.length?", "+t.rolas.length+" rolas":"")}).join("; ")+").");
     var dk=Object.keys(ddias).filter(function(x){return x>=addDays(ws,-14)&&x<ws&&dTocado(ddias[x])}).sort();
@@ -1799,6 +1863,8 @@ document.addEventListener("click",function(ev){
   if(a.indexOf("d-")===0){dClick(a,b);return}
   if(a.indexOf("j-")===0){jClick(a,b);return}
   if(a!=="reset1")confirmReset=false;
+  if(a!=="tr-volta1")confirmVolta=false;
+  if(a==="day"||a==="wk"||a==="tab"||a==="area"||a==="open")trocaAberta=false;
   if(a==="sdia"){var nd=addDays(sonoDia,+b.dataset.d);if(nd<=hoje)sonoDia=nd}
   else if(a==="snota"){var sn=sonoDoc(),nv2=+b.dataset.v;sn.nota=sn.nota===nv2?null:nv2;touch("n:"+sonoDia)}
   else if(a==="area"){area=b.dataset.a;if(area==="treino"){tab="hoje";sel=hoje}if(area==="dieta"){dtab="dia";dsel=hoje}if(area==="jiu"){jtab="home";jsel=null;jnsel=null;jasel=null}window.scrollTo(0,0)}
@@ -1812,6 +1878,11 @@ document.addEventListener("click",function(ev){
   else if(a==="sadd"){s=ensure(sel);var z=s.ex[i].sets,l1=z[z.length-1];z.push(setDoPlano(l1||{}));save(sel)}
   else if(a==="addx"){s=ensure(sel);s.ex.push({id:uid(),nome:"",nota:"",status:"",obs:"",extra:true,sets:[setDoPlano({})]});save(sel)}
   else if(a==="delx"){s=ensure(sel);s.ex.splice(i,1);save(sel)}
+  else if(a==="tr-abrir")trocaAberta=true;
+  else if(a==="tr-fechar")trocaAberta=false;
+  else if(a==="tr-usar"){trocarTreino(sel,b.dataset.v);trocaAberta=false;window.scrollTo(0,0)}
+  else if(a==="tr-volta1")confirmVolta=true;
+  else if(a==="tr-volta2"){voltarTreino(sel);trocaAberta=false}
   else if(a==="sync")sincronizar(sel);
   else if(a==="tstart"){s=ensure(sel);s.inicio=Date.now();save(sel)}
   else if(a==="tstop"){s=ensure(sel);pararRelogio(s);save(sel)}
