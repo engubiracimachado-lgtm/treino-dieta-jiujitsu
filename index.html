@@ -475,7 +475,7 @@ function sincronizar(date){var s=ensure(date),p=daPlano(date),old={};s.ex.forEac
 function marcaSet(t){t.ok=true;if(t.cargaReal==null&&t.carga!=null)t.cargaReal=t.carga;if(!t.repsReal&&/^\d+$/.test(t.reps||""))t.repsReal=t.reps}
 
 /* ---------- treinos alternativos: trocar só o treino de um dia ---------- */
-/* Hyrox de iniciante adaptado à academia do usuário: sem esteira, SkiErg, remo ou trenó; halteres até 15 kg.
+/* Hyrox de iniciante adaptado à academia do usuário: sem esteira, SkiErg, remo ou trenó, e sem espaço para empurrar anilha no chão; halteres até 15 kg.
    Cada exercício: [nome, como fazer, repetições por série, carga]. */
 var HX_CORRIDA="No lugar da corrida: suba e desça o lance de escada sem parar até dar o tempo. Suba num ritmo firme, em que ainda dê para falar uma frase curta, e desça com calma, pisando com o pé inteiro e perto do corrimão. Anote na observação quantas voltas deu (subir e descer é uma) para comparar na próxima vez.";
 var HX_WALL="Agache segurando a bola no peito e, ao subir, arremesse num alvo alto na parede. A bola da academia tem 9 kg, mais que a da prova de iniciante, por isso são poucas repetições; pode quebrar em blocos de 5. Sem a bola: agachamento com desenvolvimento usando 1 kettlebell de 8 ou 12 kg.";
@@ -492,8 +492,8 @@ var TREINOS_ALT=[
   {id:"hyrox-completo",nome:"Hyrox iniciante (completo)",tempo:"cerca de 50 min",resumo:"As 8 estações na ordem da prova, com 2 min de escada antes de cada uma.",
    obs:"Ordem da prova: 2 min de escada, estação 1; 2 min de escada, estação 2; e assim até a 8. As 8 séries de escada ficam no primeiro card: marque uma antes de cada estação.\nAntes: 6 min de escada bem leve, agachamento sem peso e mobilidade de quadril e ombro.\nEsforço 6 a 7 de 10, descansando até 1 min quando precisar. Se tiver jiu-jítsu hoje, prefira a versão curta.",
    ex:[["Subir e descer escada",HX_CORRIDA,["2 min","2 min","2 min","2 min","2 min","2 min","2 min","2 min"],null],
-    ["Estação 1: ski na polia alta","No lugar do SkiErg. Com a corda na polia alta, puxe até a coxa dobrando um pouco o quadril, com o abdômen firme. Pode dividir em 2 blocos.",["30"],15],
-    ["Estação 2: empurrar anilha no chão","No lugar do trenó. Anilha sobre uma toalha, mãos na anilha, quadril baixo e passos curtos. Se o piso não deixar deslizar: 20 subidas no caixote, alternando as pernas.",["20 m"],20],
+    ["Estação 1: puxada na polia alta com braços estendidos","Faz o papel do SkiErg usando a polia comum. De pé, de frente para a polia alta, com corda ou barra: braços quase estendidos, puxe até a coxa dobrando um pouco o quadril, com o abdômen firme. Pode dividir em 2 blocos.",["30"],15],
+    ["Estação 2: subida no caixote com halteres","No lugar do trenó. 10 kg em cada mão; suba com o pé inteiro no caixote, empurre com a perna de cima e desça devagar. Conte 20 no total, alternando as pernas. Se pesar, faça sem halteres.",["20"],10],
     ["Estação 3: puxada em pé na polia baixa","No lugar do trenó puxado. Com a corda na polia baixa, puxe até a barriga usando costas e quadril, joelhos levemente dobrados.",["20"],25],
     ["Estação 4: burpee com salto à frente",HX_BURPEE,["10"],null],
     ["Estação 5: kettlebell swing","No lugar do remo. A força vem do quadril, com a coluna reta e o braço solto. Pode dividir em 2 blocos.",["25"],16],
