@@ -477,21 +477,21 @@ function marcaSet(t){t.ok=true;if(t.cargaReal==null&&t.carga!=null)t.cargaReal=t
 /* ---------- treinos alternativos: trocar só o treino de um dia ---------- */
 /* Hyrox de iniciante adaptado à academia do usuário: sem esteira, SkiErg, remo ou trenó; halteres até 15 kg.
    Cada exercício: [nome, como fazer, repetições por série, carga]. */
-var HX_CORRIDA="Sem esteira: suba e desça a escada do mezanino em ritmo de conversa. Outras opções: corda ou trote no lugar com joelho alto.";
+var HX_CORRIDA="No lugar da corrida: suba e desça o lance de escada sem parar até dar o tempo. Suba num ritmo firme, em que ainda dê para falar uma frase curta, e desça com calma, pisando com o pé inteiro e perto do corrimão. Anote na observação quantas voltas deu (subir e descer é uma) para comparar na próxima vez.";
 var HX_WALL="Agache segurando a bola no peito e, ao subir, arremesse num alvo alto na parede. A bola da academia tem 9 kg, mais que a da prova de iniciante, por isso são poucas repetições; pode quebrar em blocos de 5. Sem a bola: agachamento com desenvolvimento usando 1 kettlebell de 8 ou 12 kg.";
 var HX_BURPEE="Peito no chão, levante e salte curto para a frente com os dois pés. Sem espaço, salte no lugar. Mantenha um ritmo que dê para repetir sem parar.";
 var TREINOS_ALT=[
-  {id:"hyrox-curto",nome:"Hyrox iniciante (curto)",tempo:"cerca de 35 min",resumo:"3 voltas com corrida e 5 estações. Bom para o primeiro contato ou para dia de jiu-jítsu à noite.",
-   obs:"Faça em circuito: a série 1 de todos os exercícios, na ordem, é a volta 1; depois a volta 2 e a volta 3. Descanse 2 min entre as voltas.\nAntes: 5 min de escada leve, agachamento sem peso e mobilidade de quadril e ombro.\nEsforço 6 a 7 de 10. Se tiver jiu-jítsu hoje, fique no 6 ou faça só 2 voltas.",
-   ex:[["Corrida (escada, corda ou trote)",HX_CORRIDA,["2 min","2 min","2 min"],null],
+  {id:"hyrox-curto",nome:"Hyrox iniciante (curto)",tempo:"cerca de 35 min",resumo:"3 voltas com escada e 5 estações. Bom para o primeiro contato ou para dia de jiu-jítsu à noite.",
+   obs:"Faça em circuito: a série 1 de todos os exercícios, na ordem, é a volta 1; depois a volta 2 e a volta 3. Descanse 2 min entre as voltas.\nAntes: 5 min de escada bem leve, agachamento sem peso e mobilidade de quadril e ombro.\nEsforço 6 a 7 de 10. Se tiver jiu-jítsu hoje, fique no 6 ou faça só 2 voltas.",
+   ex:[["Subir e descer escada",HX_CORRIDA,["2 min","2 min","2 min"],null],
     ["Kettlebell swing","No lugar do remo. A força vem do quadril, com a coluna reta e o braço solto.",["15","15","15"],16],
     ["Burpee com salto à frente",HX_BURPEE,["6","6","6"],null],
     ["Farmer carry com halteres","15 kg em cada mão, passos curtos, ombros para trás e abdômen firme.",["40 m","40 m","40 m"],15],
     ["Afundo andando com kettlebell","No lugar do saco de areia. Kettlebell junto ao peito; conte os passos no total. O joelho de trás quase toca o chão.",["12","12","12"],12],
     ["Wall ball",HX_WALL,["10","10","10"],9]]},
-  {id:"hyrox-completo",nome:"Hyrox iniciante (completo)",tempo:"cerca de 50 min",resumo:"As 8 estações na ordem da prova, com 2 min de corrida antes de cada uma.",
-   obs:"Ordem da prova: 2 min de corrida, estação 1; 2 min de corrida, estação 2; e assim até a 8. As 8 séries de corrida ficam no primeiro card: marque uma antes de cada estação.\nAntes: 6 min de escada leve, agachamento sem peso e mobilidade de quadril e ombro.\nEsforço 6 a 7 de 10, descansando até 1 min quando precisar. Se tiver jiu-jítsu hoje, prefira a versão curta.",
-   ex:[["Corrida (escada, corda ou trote)",HX_CORRIDA,["2 min","2 min","2 min","2 min","2 min","2 min","2 min","2 min"],null],
+  {id:"hyrox-completo",nome:"Hyrox iniciante (completo)",tempo:"cerca de 50 min",resumo:"As 8 estações na ordem da prova, com 2 min de escada antes de cada uma.",
+   obs:"Ordem da prova: 2 min de escada, estação 1; 2 min de escada, estação 2; e assim até a 8. As 8 séries de escada ficam no primeiro card: marque uma antes de cada estação.\nAntes: 6 min de escada bem leve, agachamento sem peso e mobilidade de quadril e ombro.\nEsforço 6 a 7 de 10, descansando até 1 min quando precisar. Se tiver jiu-jítsu hoje, prefira a versão curta.",
+   ex:[["Subir e descer escada",HX_CORRIDA,["2 min","2 min","2 min","2 min","2 min","2 min","2 min","2 min"],null],
     ["Estação 1: ski na polia alta","No lugar do SkiErg. Com a corda na polia alta, puxe até a coxa dobrando um pouco o quadril, com o abdômen firme. Pode dividir em 2 blocos.",["30"],15],
     ["Estação 2: empurrar anilha no chão","No lugar do trenó. Anilha sobre uma toalha, mãos na anilha, quadril baixo e passos curtos. Se o piso não deixar deslizar: 20 subidas no caixote, alternando as pernas.",["20 m"],20],
     ["Estação 3: puxada em pé na polia baixa","No lugar do trenó puxado. Com a corda na polia baixa, puxe até a barriga usando costas e quadril, joelhos levemente dobrados.",["20"],25],
